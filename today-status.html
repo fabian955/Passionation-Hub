@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Today's Attention</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    min-height: 100vh;
+    padding: 24px 20px 40px;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .header-left h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #1d1d1f;
+  }
+
+  .header-left .date {
+    font-size: 13px;
+    color: #86868b;
+    margin-top: 3px;
+  }
+
+  .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    border: 1px solid #d2d2d7;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    color: #1d1d1f;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .refresh-btn:hover { background: #f0f0f3; }
+  .refresh-btn.spinning svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .summary-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #e5e5ea;
+    text-align: center;
+  }
+
+  .summary-card .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1d1d1f;
+    line-height: 1;
+  }
+
+  .summary-card .num.muted { color: #86868b; }
+  .summary-card .label { font-size: 12px; color: #86868b; margin-top: 5px; }
+
+  .sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 640px) { .sections { grid-template-columns: 1fr; } }
+
+  .section {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #e5e5ea;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid #f2f2f7;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .section-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .badge-red { background: #fff0f0; color: #c0392b; }
+  .badge-blue { background: #f0f4ff; color: #2563eb; }
+  .badge-green { background: #f0fff4; color: #16a34a; }
+  .badge-gray { background: #f2f2f7; color: #86868b; }
+
+  .section-body { padding: 0; }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid #f7f7f8;
+    transition: background 0.1s;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #fafafa; }
+
+  .item-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .dot-red { background: #ef4444; }
+  .dot-orange { background: #f97316; }
+  .dot-blue { background: #3b82f6; }
+  .dot-gray { background: #d1d1d6; }
+
+  .item-content { flex: 1; min-width: 0; }
+  .item-title {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #1d1d1f;
+  }
+  .item-meta { font-size: 11px; color: #86868b; margin-top: 2px; }
+
+  .item-time {
+    font-size: 11px;
+    color: #86868b;
+    flex-shrink: 0;
+    text-align: right;
+    padding-top: 1px;
+  }
+
+  /* Not-connected state */
+  .connect-state {
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  .connect-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0.4;
+  }
+
+  .connect-label {
+    font-size: 13px;
+    color: #86868b;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .connect-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f2f2f7;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1d1d1f;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .connect-btn:hover { background: #e5e5ea; }
+
+  /* Loading skeleton */
+  .skeleton {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f7f7f8;
+  }
+  .skel-line {
+    height: 10px;
+    background: linear-gradient(90deg, #f2f2f7 25%, #e8e8ed 50%, #f2f2f7 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 5px;
+    margin-bottom: 6px;
+  }
+  .skel-line.short { width: 55%; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  .empty-state {
+    padding: 20px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #86868b;
+  }
+
+  .last-updated {
+    font-size: 11px;
+    color: #aeaeb2;
+    text-align: center;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Today's Attention</h1>
+    <div class="date" id="today-date"></div>
+  </div>
+  <button class="refresh-btn" id="refresh-btn" onclick="loadAll()">
+    <svg id="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+    </svg>
+    Refresh
+  </button>
+</div>
+
+<!-- Summary bar -->
+<div class="summary-bar" id="summary-bar">
+  <div class="summary-card"><div class="num muted" id="sum-email">—</div><div class="label">Unread Email</div></div>
+  <div class="summary-card"><div class="num muted" id="sum-meetings">—</div><div class="label">Meetings Today</div></div>
+  <div class="summary-card"><div class="num muted" id="sum-tasks">—</div><div class="label">Open Tasks</div></div>
+  <div class="summary-card"><div class="num muted" id="sum-crm">—</div><div class="label">CRM Follow-ups</div></div>
+</div>
+
+<!-- Sections grid -->
+<div class="sections">
+
+  <!-- Email -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:#f0f4ff">📧</div>
+        Email
+      </div>
+      <span class="badge badge-gray" id="badge-email">—</span>
+    </div>
+    <div class="section-body" id="body-email">
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:#f0fff4">📅</div>
+        Meetings Today
+      </div>
+      <span class="badge badge-gray" id="badge-cal">—</span>
+    </div>
+    <div class="section-body" id="body-cal">
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+    </div>
+  </div>
+
+  <!-- Tasks / Jira -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:#fff7ed">✅</div>
+        Tasks &amp; Issues
+      </div>
+      <span class="badge badge-gray" id="badge-tasks">—</span>
+    </div>
+    <div class="section-body" id="body-tasks">
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+    </div>
+  </div>
+
+  <!-- CRM / Deals -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:#fdf4ff">💼</div>
+        CRM &amp; Pipeline
+      </div>
+      <span class="badge badge-gray" id="badge-crm">—</span>
+    </div>
+    <div class="section-body" id="body-crm">
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+    </div>
+  </div>
+
+  <!-- Slack / Comms -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:#fff0f0">💬</div>
+        Slack
+      </div>
+      <span class="badge badge-gray" id="badge-slack">—</span>
+    </div>
+    <div class="section-body" id="body-slack">
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+    </div>
+  </div>
+
+  <!-- Outreach / Sales Sequences -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:#f0fffe">🎯</div>
+        Outreach &amp; Sequences
+      </div>
+      <span class="badge badge-gray" id="badge-outreach">—</span>
+    </div>
+    <div class="section-body" id="body-outreach">
+      <div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="last-updated" id="last-updated"></div>
+
+<script>
+// ── helpers ──────────────────────────────────────────────────────────────────
+function fmtDate(d) {
+  return d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+}
+function fmtTime(iso) {
+  return new Date(iso).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+}
+function setBadge(id, n, type) {
+  const el = document.getElementById(id);
+  el.textContent = n === null ? '—' : n;
+  el.className = 'badge ' + (n === null ? 'badge-gray' : n > 0 ? ('badge-' + (type||'blue')) : 'badge-green');
+  if (n === 0) el.textContent = 'All clear';
+}
+function setSummary(id, val) {
+  const el = document.getElementById(id);
+  if (val === null) { el.className = 'num muted'; el.textContent = '—'; }
+  else { el.className = 'num'; el.textContent = val; }
+}
+function showConnect(bodyId, toolName, prompt) {
+  document.getElementById(bodyId).innerHTML = `
+    <div class="connect-state">
+      <div class="connect-icon">🔌</div>
+      <div class="connect-label">Connect <strong>${toolName}</strong> to see live data here.</div>
+      <button class="connect-btn" onclick="window.cowork && window.cowork.sendPrompt && window.cowork.sendPrompt('Connect ${toolName} — ${prompt}')">
+        ＋ Connect ${toolName}
+      </button>
+    </div>`;
+}
+function showEmpty(bodyId, msg) {
+  document.getElementById(bodyId).innerHTML = `<div class="empty-state">${msg}</div>`;
+}
+function renderItems(bodyId, items) {
+  if (!items.length) { showEmpty(bodyId, 'Nothing here — you\'re all clear! ✓'); return; }
+  document.getElementById(bodyId).innerHTML = items.map(it => `
+    <div class="item">
+      <div class="item-dot ${it.dot||'dot-blue'}"></div>
+      <div class="item-content">
+        <div class="item-title">${it.title}</div>
+        ${it.meta ? `<div class="item-meta">${it.meta}</div>` : ''}
+      </div>
+      ${it.time ? `<div class="item-time">${it.time}</div>` : ''}
+    </div>`).join('');
+}
+
+// ── data loaders ─────────────────────────────────────────────────────────────
+async function loadEmail() {
+  try {
+    const res = await window.cowork.callMcpTool('mcp__plugin_sales_ms365__list_messages', {
+      folder: 'inbox', top: 10, filter: "isRead eq false"
+    });
+    const msgs = (res?.value || []).slice(0, 5);
+    setBadge('badge-email', msgs.length, 'red');
+    setSummary('sum-email', msgs.length);
+    renderItems('body-email', msgs.map(m => ({
+      title: m.subject || '(no subject)',
+      meta: m.from?.emailAddress?.name || m.from?.emailAddress?.address,
+      time: fmtTime(m.receivedDateTime),
+      dot: 'dot-red'
+    })));
+  } catch(e) {
+    setBadge('badge-email', null);
+    showConnect('body-email', 'Microsoft 365', 'set up email access');
+  }
+}
+
+async function loadCalendar() {
+  try {
+    const now = new Date();
+    const end = new Date(); end.setHours(23,59,59,999);
+    const res = await window.cowork.callMcpTool('mcp__plugin_sales_ms365__list_events', {
+      startDateTime: now.toISOString(),
+      endDateTime: end.toISOString(),
+      top: 8
+    });
+    const evts = (res?.value || []).slice(0, 6);
+    setBadge('badge-cal', evts.length, 'blue');
+    setSummary('sum-meetings', evts.length);
+    renderItems('body-cal', evts.map(e => ({
+      title: e.subject,
+      meta: (e.attendees||[]).length > 1 ? `${e.attendees.length} attendees` : '',
+      time: fmtTime(e.start?.dateTime || e.start),
+      dot: 'dot-blue'
+    })));
+  } catch(e) {
+    setBadge('badge-cal', null);
+    showConnect('body-cal', 'Microsoft 365', 'set up calendar access');
+  }
+}
+
+async function loadTasks() {
+  try {
+    const res = await window.cowork.callMcpTool('mcp__plugin_sales_atlassian__jira_get_my_issues', {
+      status: 'In Progress,To Do', maxResults: 8
+    });
+    const issues = (res?.issues || []).slice(0, 6);
+    setBadge('badge-tasks', issues.length, issues.length > 3 ? 'red' : 'blue');
+    setSummary('sum-tasks', issues.length);
+    renderItems('body-tasks', issues.map(i => ({
+      title: `[${i.key}] ${i.fields?.summary}`,
+      meta: i.fields?.status?.name,
+      dot: i.fields?.priority?.name === 'High' ? 'dot-red' : 'dot-blue'
+    })));
+  } catch(e) {
+    setBadge('badge-tasks', null);
+    showConnect('body-tasks', 'Atlassian (Jira)', 'set up Jira task access');
+  }
+}
+
+async function loadCRM() {
+  // Try Close CRM first, then Outreach
+  let connected = false;
+  try {
+    const res = await window.cowork.callMcpTool('mcp__plugin_sales_close__list_tasks', {
+      is_complete: false, _limit: 8
+    });
+    const tasks = (res?.data || []).slice(0, 6);
+    setBadge('badge-crm', tasks.length, tasks.length > 2 ? 'red' : 'blue');
+    setSummary('sum-crm', tasks.length);
+    renderItems('body-crm', tasks.map(t => ({
+      title: t.text || t.lead_name || 'Follow-up',
+      meta: t.lead_name,
+      time: t.due_date ? new Date(t.due_date).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '',
+      dot: 'dot-orange'
+    })));
+    connected = true;
+  } catch(e) {}
+
+  if (!connected) {
+    try {
+      const res = await window.cowork.callMcpTool('mcp__plugin_sales_outreach__list_tasks', { count: 8 });
+      const tasks = (res?.data || []).slice(0, 6);
+      setBadge('badge-crm', tasks.length, 'orange');
+      setSummary('sum-crm', tasks.length);
+      renderItems('body-crm', tasks.map(t => ({
+        title: t.attributes?.subject || 'Follow-up task',
+        meta: 'Due: ' + (t.attributes?.dueAt ? fmtTime(t.attributes.dueAt) : 'today'),
+        dot: 'dot-orange'
+      })));
+      connected = true;
+    } catch(e2) {}
+  }
+
+  if (!connected) {
+    setBadge('badge-crm', null);
+    showConnect('body-crm', 'Close or Outreach', 'set up CRM access for pipeline tasks');
+  }
+}
+
+async function loadSlack() {
+  try {
+    const res = await window.cowork.callMcpTool('mcp__plugin_marketing_slack__get_unread_dms', { limit: 6 });
+    const dms = (res?.messages || res || []).slice(0, 5);
+    setBadge('badge-slack', dms.length, dms.length > 0 ? 'red' : 'green');
+    renderItems('body-slack', dms.map(m => ({
+      title: m.text ? m.text.slice(0, 80) : 'New message',
+      meta: m.username || m.user,
+      dot: 'dot-red'
+    })));
+  } catch(e) {
+    setBadge('badge-slack', null);
+    showConnect('body-slack', 'Slack', 'set up Slack access for DMs and mentions');
+  }
+}
+
+async function loadOutreach() {
+  try {
+    const res = await window.cowork.callMcpTool('mcp__plugin_sales_outreach__list_prospects', {
+      'filter[tasks]': true, count: 8
+    });
+    const prospects = (res?.data || []).slice(0, 5);
+    setBadge('badge-outreach', prospects.length, 'blue');
+    renderItems('body-outreach', prospects.map(p => ({
+      title: `${p.attributes?.firstName || ''} ${p.attributes?.lastName || ''}`.trim() || p.attributes?.emails?.[0] || 'Prospect',
+      meta: p.attributes?.company || p.attributes?.title || '',
+      dot: 'dot-blue'
+    })));
+  } catch(e) {
+    // Try Apollo
+    try {
+      const res2 = await window.cowork.callMcpTool('mcp__plugin_sales_apollo__get_tasks', { per_page: 8 });
+      const tasks = (res2?.tasks || []).slice(0, 5);
+      setBadge('badge-outreach', tasks.length, 'blue');
+      renderItems('body-outreach', tasks.map(t => ({
+        title: t.contact?.name || t.subject || 'Follow-up',
+        meta: t.type || '',
+        dot: 'dot-blue'
+      })));
+    } catch(e2) {
+      setBadge('badge-outreach', null);
+      showConnect('body-outreach', 'Outreach or Apollo', 'set up sequence and task access');
+    }
+  }
+}
+
+// ── main ─────────────────────────────────────────────────────────────────────
+async function loadAll() {
+  const btn = document.getElementById('refresh-btn');
+  const icon = document.getElementById('refresh-icon');
+  btn.disabled = true;
+  icon.parentElement.classList.add('spinning');
+
+  // Re-show skeletons
+  ['body-email','body-cal','body-tasks','body-crm','body-slack','body-outreach'].forEach(id => {
+    document.getElementById(id).innerHTML =
+      '<div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>' +
+      '<div class="skeleton"><div class="skel-line"></div><div class="skel-line short"></div></div>';
+  });
+
+  await Promise.all([loadEmail(), loadCalendar(), loadTasks(), loadCRM(), loadSlack(), loadOutreach()]);
+
+  btn.disabled = false;
+  icon.parentElement.classList.remove('spinning');
+  document.getElementById('last-updated').textContent =
+    'Last updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+// ── init ──────────────────────────────────────────────────────────────────────
+document.getElementById('today-date').textContent = fmtDate(new Date());
+loadAll();
+</script>
+</body>
+</html>
