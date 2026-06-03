@@ -1,1 +1,1610 @@
-# Passionation-Hub
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passionation — Influencer Marketing Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#f4f4f8;--surface:#fff;--border:#e4e4ea;--primary:#7c3aed;--primary-light:#ede9fe;
+  --text:#1a1a2e;--muted:#6b6b80;--success:#16a34a;--warn:#d97706;--danger:#dc2626;
+  --nav-w:220px;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,.07);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--nav-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto;}
+.sidebar-logo{padding:20px 18px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.logo-mark{width:34px;height:34px;background:var(--primary);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;}
+.logo-text{font-weight:700;font-size:15px;color:var(--text);}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.nav-section{padding:10px 10px 4px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;margin:1px 8px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:all .15s;user-select:none;}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:var(--primary-light);color:var(--primary);font-weight:600;}
+.nav-item svg{flex-shrink:0;opacity:.7;}
+.nav-item.active svg{opacity:1;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);text-align:center;}
+
+/* ── MAIN ── */
+.main{margin-left:var(--nav-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:17px;font-weight:700;}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.page{display:none;padding:28px;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── COMMON ELEMENTS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--primary);color:#fff;} .btn-primary:hover{background:#6d28d9;}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border);} .btn-outline:hover{background:var(--bg);}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid transparent;} .btn-ghost:hover{background:var(--bg);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-danger{background:#fff1f2;color:var(--danger);border:1px solid #fecdd3;} .btn-danger:hover{background:#ffe4e6;}
+.btn-success{background:#f0fdf4;color:var(--success);border:1px solid #bbf7d0;} .btn-success:hover{background:#dcfce7;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.card-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:14px;font-weight:700;}
+.card-body{padding:20px;}
+
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px;}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+.metric-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.metric-val{font-size:28px;font-weight:800;color:var(--text);margin:4px 0 2px;line-height:1;}
+.metric-sub{font-size:11px;color:var(--muted);}
+.metric-icon{float:right;font-size:22px;opacity:.6;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* table */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--border);background:#fafafa;}
+td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbff;}
+.avatar{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0;}
+
+/* badge */
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.tag-purple{background:#ede9fe;color:#7c3aed;}
+.tag-green{background:#dcfce7;color:#16a34a;}
+.tag-blue{background:#dbeafe;color:#1d4ed8;}
+.tag-orange{background:#ffedd5;color:#c2410c;}
+.tag-gray{background:#f3f4f6;color:#374151;}
+.tag-red{background:#ffe4e6;color:#be123c;}
+.tag-pink{background:#fce7f3;color:#be185d;}
+
+/* form */
+.form-group{margin-bottom:16px;}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text);background:#fff;transition:border .15s;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+textarea{resize:vertical;min-height:100px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* search bar */
+.search-bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+.search-bar input{max-width:280px;}
+.search-bar select{max-width:160px;}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.2);width:90%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;}
+.modal-lg{max-width:860px;}
+.modal-header{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modal-title{font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:2px 6px;border-radius:6px;} .modal-close:hover{background:var(--bg);}
+.modal-body{padding:22px;overflow-y:auto;flex:1;}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;overflow-x:auto;}
+.kanban-col{background:#f8f8fc;border-radius:10px;padding:12px;}
+.kanban-col-header{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.kanban-count{background:var(--border);color:var(--muted);font-size:10px;padding:1px 6px;border-radius:10px;}
+.kanban-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s;}
+.kanban-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);}
+.kanban-card-title{font-size:13px;font-weight:600;margin-bottom:6px;}
+.kanban-card-meta{font-size:11px;color:var(--muted);}
+
+/* progress */
+.progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:4px;}
+.progress-bar{height:100%;background:var(--primary);border-radius:3px;transition:width .4s;}
+
+/* tabs */
+.tabs{display:flex;gap:2px;background:#f3f4f6;padding:3px;border-radius:9px;margin-bottom:20px;width:fit-content;}
+.tab{padding:7px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;}
+.tab.active{background:#fff;color:var(--text);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+/* preview box */
+.preview-box{background:#f8f8fc;border:1px solid var(--border);border-radius:10px;padding:18px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word;min-height:200px;position:relative;}
+.preview-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+.copy-btn{position:absolute;top:10px;right:10px;}
+
+/* dropzone */
+.dropzone{border:2px dashed var(--border);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;}
+.dropzone:hover,.dropzone.over{border-color:var(--primary);background:var(--primary-light);}
+.dropzone-icon{font-size:36px;margin-bottom:8px;}
+.dropzone-text{font-size:14px;font-weight:600;color:var(--muted);}
+.dropzone-sub{font-size:12px;color:#aeaeb2;margin-top:4px;}
+
+/* activity feed */
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.activity-content{flex:1;}
+.activity-text{font-size:13px;line-height:1.4;}
+.activity-time{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* chart container */
+.chart-wrap{position:relative;height:220px;}
+
+/* status dot */
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;}
+.dot-green{background:#16a34a;} .dot-orange{background:#d97706;} .dot-red{background:#dc2626;} .dot-gray{background:#9ca3af;} .dot-blue{background:#2563eb;}
+
+/* step indicator */
+.steps{display:flex;gap:0;margin-bottom:24px;}
+.step{flex:1;text-align:center;position:relative;}
+.step:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border);}
+.step.done::after{background:var(--primary);}
+.step-circle{width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);margin:0 auto 6px;position:relative;z-index:1;}
+.step.done .step-circle{background:var(--primary);color:#fff;}
+.step.active .step-circle{background:var(--primary-light);color:var(--primary);border:2px solid var(--primary);}
+.step-label{font-size:11px;color:var(--muted);font-weight:500;}
+.step.active .step-label,.step.done .step-label{color:var(--primary);font-weight:700;}
+
+/* notification toast */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:none;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#d1d1d6;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">P</div>
+    <div><div class="logo-text">Passionation</div><div class="logo-sub">Influencer Hub</div></div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="nav('dashboard')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </div>
+
+  <div class="nav-section">Influencers</div>
+  <div class="nav-item" onclick="nav('kols')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    KOL Database
+    <span class="nav-badge" id="kol-count-badge">0</span>
+  </div>
+  <div class="nav-item" onclick="nav('import')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Bulk Import
+  </div>
+  <div class="nav-item" onclick="nav('sourcing')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    Sourcing Planner
+  </div>
+
+  <div class="nav-section">Campaigns</div>
+  <div class="nav-item" onclick="nav('campaigns')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    Campaigns
+  </div>
+
+  <div class="nav-section">Automation</div>
+  <div class="nav-item" onclick="nav('email')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+    Email Generator
+  </div>
+  <div class="nav-item" onclick="nav('contract')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Contract Drafter
+  </div>
+
+  <div class="nav-section">Applications</div>
+  <div class="nav-item" onclick="nav('responses')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Form Responses
+    <span class="nav-badge" id="responses-badge">0</span>
+  </div>
+
+  <div class="nav-section">Analytics</div>
+  <div class="nav-item" onclick="nav('reports')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Reports
+  </div>
+
+  <div class="sidebar-footer">Passionation v1.0</div>
+</nav>
+
+<!-- ══ MAIN ════════════════════════════════════════════= -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="page-dashboard">
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-icon">👥</div><div class="metric-label">Total KOLs</div><div class="metric-val" id="m-kols">0</div><div class="metric-sub">in database</div></div>
+      <div class="metric"><div class="metric-icon">🚀</div><div class="metric-label">Active Campaigns</div><div class="metric-val" id="m-campaigns">0</div><div class="metric-sub">running now</div></div>
+      <div class="metric"><div class="metric-icon">📧</div><div class="metric-label">Emails Sent</div><div class="metric-val" id="m-emails">0</div><div class="metric-sub">this month</div></div>
+      <div class="metric"><div class="metric-icon">📄</div><div class="metric-label">Contracts</div><div class="metric-val" id="m-contracts">0</div><div class="metric-sub">drafted</div></div>
+      <div class="metric"><div class="metric-icon">💰</div><div class="metric-label">Est. Reach</div><div class="metric-val" id="m-reach">0</div><div class="metric-sub">total followers</div></div>
+      <div class="metric"><div class="metric-icon">⭐</div><div class="metric-label">Avg. Engagement</div><div class="metric-val" id="m-eng">—</div><div class="metric-sub">across KOLs</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Campaign Pipeline</div><button class="btn btn-sm btn-outline" onclick="nav('campaigns')">View all</button></div>
+        <div class="card-body" id="dash-campaigns"><div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No campaigns yet — <span style="color:var(--primary);cursor:pointer" onclick="nav('campaigns')">create one</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Activity</div></div>
+        <div class="card-body" style="padding:8px 16px" id="dash-activity">
+          <div class="activity-item"><div class="activity-dot" style="background:var(--primary)"></div><div class="activity-content"><div class="activity-text">Welcome to Passionation Influencer Hub!</div><div class="activity-time">Just now</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px" class="card">
+      <div class="card-header"><div class="card-title">KOL Niche Breakdown</div></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="chart-niche"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ── KOL DATABASE ── -->
+  <div class="page" id="page-kols">
+    <div class="search-bar">
+      <input type="text" placeholder="🔍 Search by name, handle, or niche..." id="kol-search" oninput="renderKOLTable()">
+      <select id="kol-filter-platform" onchange="renderKOLTable()">
+        <option value="">All Platforms</option>
+        <option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option>
+      </select>
+      <select id="kol-filter-niche" onchange="renderKOLTable()">
+        <option value="">All Niches</option>
+        <option>Beauty</option><option>Fashion</option><option>Fitness</option><option>Food</option><option>Travel</option><option>Lifestyle</option><option>Tech</option><option>Parenting</option>
+      </select>
+      <select id="kol-filter-status" onchange="renderKOLTable()">
+        <option value="">All Statuses</option>
+        <option>Active</option><option>Pending</option><option>Invited</option><option>Inactive</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">KOL Database <span id="kol-table-count" style="font-weight:400;color:var(--muted);font-size:12px;margin-left:6px"></span></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="exportKOLs()">⬇ Export CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-kol')">+ Add KOL</button>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="tbl-wrap">
+          <table id="kol-table">
+            <thead><tr>
+              <th><input type="checkbox" id="kol-select-all" onchange="toggleSelectAll()"></th>
+              <th>Influencer</th><th>Platform</th><th>Followers</th><th>Engagement</th><th>Niche</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="kol-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="bulk-action-bar" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:12px 20px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:90;box-shadow:0 8px 30px rgba(0,0,0,.3);">
+      <span id="bulk-count" style="font-size:13px;font-weight:600"></span>
+      <button class="btn btn-sm" style="background:#fff;color:#1a1a2e" onclick="bulkEmail()">📧 Bulk Email</button>
+      <button class="btn btn-sm" style="background:#ef4444;color:#fff" onclick="bulkDelete()">🗑 Delete</button>
+      <button class="btn btn-sm btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.2)" onclick="clearSelection()">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- ── BULK IMPORT ── -->
+  <div class="page" id="page-import">
+    <div class="steps" id="import-steps">
+      <div class="step active" id="step-0"><div class="step-circle">1</div><div class="step-label">Upload CSV</div></div>
+      <div class="step" id="step-1"><div class="step-circle">2</div><div class="step-label">Map Fields</div></div>
+      <div class="step" id="step-2"><div class="step-circle">3</div><div class="step-label">Preview</div></div>
+      <div class="step" id="step-3"><div class="step-circle">4</div><div class="step-label">Import</div></div>
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div id="import-step-0">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Upload KOL CSV</div></div>
+        <div class="card-body">
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('csv-file').click()" ondragover="e=>e.preventDefault()" ondrop="handleDrop(event)">
+            <div class="dropzone-icon">📂</div>
+            <div class="dropzone-text">Click to upload or drag &amp; drop your CSV</div>
+            <div class="dropzone-sub">Columns: name, handle, platform, followers, engagement_rate, niche, email, country</div>
+          </div>
+          <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="handleCSVFile(this)">
+          <div style="margin-top:16px;text-align:center">
+            <span style="font-size:12px;color:var(--muted)">Don't have a CSV? </span>
+            <a onclick="downloadTemplate()" style="font-size:12px;color:var(--primary);cursor:pointer;font-weight:600">Download template →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Map -->
+    <div id="import-step-1" style="display:none">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Map CSV Columns</div><button class="btn btn-outline btn-sm" onclick="importStep(0)">← Back</button></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Match your CSV columns to Passionation fields. Required fields are marked with *</p>
+          <div id="field-mapper" class="grid-2"></div>
+          <div style="margin-top:20px;text-align:right"><button class="btn btn-primary" onclick="importStep(2)">Preview Import →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview -->
+    <div id="import-step-2" style="display:none">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Preview</div><button class="btn btn-outline btn-sm" onclick="importStep(1)">← Back</button></div>
+        <div class="card-body" style="padding:0">
+          <div class="tbl-wrap"><table id="preview-table"></table></div>
+          <div style="padding:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <span id="preview-count" style="font-size:13px;color:var(--muted)"></span>
+            <button class="btn btn-primary" onclick="importStep(3)">Import All →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Done -->
+    <div id="import-step-3" style="display:none;text-align:center;padding:60px 0">
+      <div style="font-size:56px;margin-bottom:16px">🎉</div>
+      <div style="font-size:22px;font-weight:700;margin-bottom:8px" id="import-done-title">Import Complete!</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:24px" id="import-done-sub"></div>
+      <button class="btn btn-primary" onclick="nav('kols')">View KOL Database →</button>
+    </div>
+  </div>
+
+  <!-- ── SOURCING PLANNER ── -->
+  <div class="page" id="page-sourcing">
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🎯 Campaign Brief</div></div>
+        <div class="card-body">
+          <div class="form-group"><label>Campaign Goal</label>
+            <select id="src-goal"><option>Brand Awareness</option><option>Product Launch</option><option>Sales / Conversion</option><option>App Download</option><option>Event Promotion</option></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Target Niche</label>
+              <select id="src-niche"><option>Beauty</option><option>Fashion</option><option>Fitness</option><option>Food</option><option>Travel</option><option>Lifestyle</option><option>Tech</option></select>
+            </div>
+            <div class="form-group"><label>Min. Followers</label>
+              <select id="src-minf"><option value="1000">1K+</option><option value="5000">5K+</option><option value="10000">10K+</option><option value="50000">50K+</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Platform</label>
+              <select id="src-platform"><option>Any</option><option>Instagram</option><option>TikTok</option><option>YouTube</option></select>
+            </div>
+            <div class="form-group"><label>Budget (RM)</label>
+              <input type="number" id="src-budget" placeholder="e.g. 5000">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="runSourcing()">Find Matching KOLs →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📊 Budget Estimator</div></div>
+        <div class="card-body">
+          <div id="budget-result" style="color:var(--muted);font-size:13px">Fill in the brief and click "Find Matching KOLs" to see a budget breakdown.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Matching KOLs</div><span id="sourcing-count" style="font-size:12px;color:var(--muted)"></span></div>
+      <div class="card-body" style="padding:0"><div class="tbl-wrap"><table id="sourcing-table"><thead><tr><th>Influencer</th><th>Platform</th><th>Followers</th><th>Niche</th><th>Est. Cost</th><th>Action</th></tr></thead><tbody id="sourcing-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Run the planner above to see matches</td></tr></tbody></table></div></div>
+    </div>
+  </div>
+
+  <!-- ── CAMPAIGNS ── -->
+  <div class="page" id="page-campaigns">
+    <div class="kanban" id="campaign-board"></div>
+  </div>
+
+  <!-- ── EMAIL GENERATOR ── -->
+  <div class="page" id="page-email">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><div class="card-title">📧 Email Settings</div></div>
+          <div class="card-body">
+            <div class="form-group"><label>Template Type</label>
+              <select id="email-template" onchange="updateEmailPreview()">
+                <option value="invite">Collaboration Invite</option>
+                <option value="brief">Campaign Brief</option>
+                <option value="followup">Follow-up</option>
+                <option value="approval">Content Approval</option>
+                <option value="payment">Payment Confirmation</option>
+                <option value="thankyou">Thank You / Post-campaign</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>KOL Name *</label><input id="em-name" placeholder="Sarah Lim" oninput="updateEmailPreview()"></div>
+              <div class="form-group"><label>Your Name *</label><input id="em-sender" placeholder="Fabian" oninput="updateEmailPreview()"></div>
+            </div>
+            <div class="form-group"><label>Brand / Campaign Name</label><input id="em-brand" placeholder="Passionation x GlowUp" oninput="updateEmailPreview()"></div>
+            <div class="form-row">
+              <div class="form-group"><label>Product / Offer</label><input id="em-product" placeholder="Skincare Bundle" oninput="updateEmailPreview()"></div>
+              <div class="form-group"><label>Commission / Fee</label><input id="em-fee" placeholder="RM 200 + 10% comm." oninput="updateEmailPreview()"></div>
+            </div>
+            <div class="form-group"><label>Deadline / Go-live Date</label><input id="em-date" type="date" oninput="updateEmailPreview()"></div>
+            <div class="form-group"><label>Extra Notes</label><textarea id="em-notes" rows="2" placeholder="Any specific talking points or requirements..." oninput="updateEmailPreview()"></textarea></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" style="flex:1" onclick="copyEmail()">📋 Copy Email</button>
+          <button class="btn btn-outline" onclick="resetEmail()">↺ Reset</button>
+        </div>
+      </div>
+      <div>
+        <div class="preview-label">Live Preview</div>
+        <div class="preview-box" id="email-preview-box">
+          <button class="btn btn-sm btn-outline copy-btn" onclick="copyEmail()">Copy</button>
+          <div id="email-preview"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="email-quick-kols"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CONTRACT DRAFTER ── -->
+  <div class="page" id="page-contract">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📄 Contract Details</div></div>
+          <div class="card-body">
+            <div class="tabs" style="margin-bottom:14px">
+              <div class="tab active" onclick="contractTab('affiliate',this)">Affiliate</div>
+              <div class="tab" onclick="contractTab('collab',this)">Collaboration</div>
+              <div class="tab" onclick="contractTab('ambassador',this)">Ambassador</div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Influencer Full Name *</label><input id="ct-kol" placeholder="Sarah Lim Wei Ling" oninput="updateContract()"></div>
+              <div class="form-group"><label>IC / Passport No.</label><input id="ct-ic" placeholder="980101-14-1234" oninput="updateContract()"></div>
+            </div>
+            <div class="form-group"><label>Influencer Email</label><input id="ct-kol-email" placeholder="sarah@email.com" oninput="updateContract()"></div>
+            <div class="form-group"><label>Brand / Company Name *</label><input id="ct-brand" placeholder="Passionation Sdn Bhd" oninput="updateContract()"></div>
+            <div class="form-row">
+              <div class="form-group"><label>Campaign Name</label><input id="ct-campaign" placeholder="GlowUp Summer 2026" oninput="updateContract()"></div>
+              <div class="form-group"><label>Contract Date</label><input id="ct-date" type="date" oninput="updateContract()"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Start Date</label><input id="ct-start" type="date" oninput="updateContract()"></div>
+              <div class="form-group"><label>End Date</label><input id="ct-end" type="date" oninput="updateContract()"></div>
+            </div>
+            <div id="ct-extra-fields"></div>
+            <div class="form-group"><label>Deliverables</label>
+              <textarea id="ct-deliverables" rows="3" placeholder="e.g. 2x Instagram Reels, 3x IG Stories, 1x TikTok video" oninput="updateContract()"></textarea>
+            </div>
+            <div class="form-group"><label>Payment / Commission Terms</label>
+              <textarea id="ct-payment" rows="2" placeholder="e.g. RM 500 flat fee + 8% commission on verified sales" oninput="updateContract()"></textarea>
+            </div>
+            <div class="form-group"><label>Special Clauses (optional)</label>
+              <textarea id="ct-clauses" rows="2" placeholder="Exclusivity, content rights, FTC disclosure requirements..." oninput="updateContract()"></textarea>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn btn-primary" style="flex:1" onclick="copyContract()">📋 Copy Contract</button>
+          <button class="btn btn-success" onclick="saveContract()">💾 Save Draft</button>
+        </div>
+      </div>
+      <div>
+        <div class="preview-label">Contract Preview</div>
+        <div class="preview-box" style="min-height:500px;font-size:12px;line-height:1.8" id="contract-preview-box">
+          <button class="btn btn-sm btn-outline copy-btn" onclick="copyContract()">Copy</button>
+          <div id="contract-preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FORM RESPONSES ── -->
+  <div class="page" id="page-responses">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Connected to: <strong style="color:var(--success)">● Passionation Registration Form (Google Sheets)</strong></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px" id="sync-time">Last synced: just now</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline btn-sm" onclick="filterResponses('all')">All <span id="resp-count-all" class="tag tag-gray" style="margin-left:4px">0</span></button>
+        <button class="btn btn-outline btn-sm" onclick="filterResponses('Pending')">Pending <span id="resp-count-pending" class="tag tag-orange" style="margin-left:4px">0</span></button>
+        <button class="btn btn-outline btn-sm" onclick="filterResponses('Approved')">Approved <span id="resp-count-approved" class="tag tag-green" style="margin-left:4px">0</span></button>
+        <button class="btn btn-outline btn-sm" onclick="filterResponses('Rejected')">Rejected <span id="resp-count-rejected" class="tag tag-red" style="margin-left:4px">0</span></button>
+      </div>
+    </div>
+    <div id="responses-list"></div>
+  </div>
+
+  <!-- ── REPORTS ── -->
+  <div class="page" id="page-reports">
+    <div class="metric-grid" style="margin-bottom:20px">
+      <div class="metric"><div class="metric-icon">📈</div><div class="metric-label">Total Reach</div><div class="metric-val" id="r-reach">0</div><div class="metric-sub">combined followers</div></div>
+      <div class="metric"><div class="metric-icon">💬</div><div class="metric-label">Avg Engagement</div><div class="metric-val" id="r-eng">—</div><div class="metric-sub">across all KOLs</div></div>
+      <div class="metric"><div class="metric-icon">🎯</div><div class="metric-label">KOL Tiers</div><div class="metric-val" id="r-nano">0</div><div class="metric-sub">nano (1K–10K)</div></div>
+      <div class="metric"><div class="metric-icon">🌐</div><div class="metric-label">Platforms</div><div class="metric-val" id="r-platforms">—</div><div class="metric-sub">most used</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><div class="card-title">Platform Distribution</div></div><div class="card-body"><div class="chart-wrap"><canvas id="chart-platform"></canvas></div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">KOL Tier Breakdown</div></div><div class="card-body"><div class="chart-wrap"><canvas id="chart-tier"></canvas></div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Niche Coverage</div></div><div class="card-body"><div class="chart-wrap"><canvas id="chart-niche2"></canvas></div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">KOL Status Overview</div></div><div class="card-body"><div class="chart-wrap"><canvas id="chart-status"></canvas></div></div></div>
+    </div>
+  </div>
+</div><!-- /main -->
+
+<!-- ══ MODALS ═══════════════════════════════════════════ -->
+
+<!-- Add KOL -->
+<div class="modal-overlay" id="modal-add-kol">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add New KOL</div><button class="modal-close" onclick="closeModal('modal-add-kol')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input id="ak-name" placeholder="Sarah Lim"></div>
+        <div class="form-group"><label>Email</label><input id="ak-email" placeholder="sarah@email.com"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Handle / Username *</label><input id="ak-handle" placeholder="@sarahlim_"></div>
+        <div class="form-group"><label>Platform *</label>
+          <select id="ak-platform"><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Followers</label><input id="ak-followers" type="number" placeholder="12500"></div>
+        <div class="form-group"><label>Engagement Rate (%)</label><input id="ak-eng" type="number" step="0.1" placeholder="4.2"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Niche</label>
+          <select id="ak-niche"><option>Beauty</option><option>Fashion</option><option>Fitness</option><option>Food</option><option>Travel</option><option>Lifestyle</option><option>Tech</option><option>Parenting</option></select>
+        </div>
+        <div class="form-group"><label>Country</label>
+          <select id="ak-country"><option>Malaysia</option><option>Singapore</option><option>Indonesia</option><option>Thailand</option><option>Philippines</option><option>Vietnam</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="ak-status"><option>Active</option><option>Invited</option><option>Pending</option><option>Inactive</option></select>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="ak-notes" rows="2" placeholder="Any notes about this KOL..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-kol')">Cancel</button>
+      <button class="btn btn-primary" onclick="addKOL()">Add KOL</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Campaign -->
+<div class="modal-overlay" id="modal-add-campaign">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">New Campaign</div><button class="modal-close" onclick="closeModal('modal-add-campaign')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Campaign Name *</label><input id="camp-name" placeholder="GlowUp Summer 2026"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Type</label>
+          <select id="camp-type"><option>Product Launch</option><option>Brand Awareness</option><option>Affiliate</option><option>Event</option><option>Always-on</option></select>
+        </div>
+        <div class="form-group"><label>Budget (RM)</label><input id="camp-budget" type="number" placeholder="5000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date</label><input id="camp-start" type="date"></div>
+        <div class="form-group"><label>End Date</label><input id="camp-end" type="date"></div>
+      </div>
+      <div class="form-group"><label>Brief / Description</label><textarea id="camp-brief" rows="3" placeholder="Campaign goals, target audience, key messages..."></textarea></div>
+      <div class="form-group"><label>KOL Count Target</label><input id="camp-kol-target" type="number" placeholder="10"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-campaign')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCampaign()">Create Campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Email modal -->
+<div class="modal-overlay" id="modal-bulk-email">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">Bulk Email — <span id="bulk-email-count"></span> KOLs</div><button class="modal-close" onclick="closeModal('modal-bulk-email')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Template</label>
+        <select id="bulk-template" onchange="updateBulkPreview()">
+          <option value="invite">Collaboration Invite</option><option value="brief">Campaign Brief</option><option value="followup">Follow-up</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Your Name</label><input id="bulk-sender" placeholder="Fabian" oninput="updateBulkPreview()"></div>
+        <div class="form-group"><label>Campaign / Brand</label><input id="bulk-brand" placeholder="Passionation" oninput="updateBulkPreview()"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Product</label><input id="bulk-product" placeholder="Skincare Bundle" oninput="updateBulkPreview()"></div>
+        <div class="form-group"><label>Commission</label><input id="bulk-fee" placeholder="10% commission" oninput="updateBulkPreview()"></div>
+      </div>
+      <div class="preview-label" style="margin-top:8px">Preview (personalised per KOL)</div>
+      <div class="preview-box" id="bulk-preview" style="min-height:160px;font-size:12px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-bulk-email')">Cancel</button>
+      <button class="btn btn-primary" onclick="sendBulkEmail()">📋 Copy All + Mark Sent</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ SCRIPTS ════════════════════════════════════════════ -->
+<script>
+// ── GOOGLE SHEET DATA (synced 2026-06-01) ─────────────────────────────────
+const SHEET_RESPONSES_RAW = [
+  {
+    timestamp: "01/06/2026 17:58:41",
+    formEmail: "fabianlooa@hotmail.com",
+    fullName: "Hong Tuan Looa",
+    email: "fabianlooa@hotmail.com",
+    country: "Malaysia",
+    referral: "Instagram / TikTok ad",
+    instagramHandle: "@fabianlooa",
+    tiktokHandle: "",
+    youtubeUrl: "",
+    facebookUrl: "https://www.facebook.com/fabian.looa",
+    otherPlatforms: "",
+    primaryPlatform: "Instagram",
+    followerRange: "5,001 – 10,000",
+    engagementRate: "More than 10%",
+    niches: "Travel & Lifestyle, Finance & Business, Education & Self-improvement",
+    contentStyle: "I create business and stock investment tips",
+    brandExperience: "Yes, but only gifted/unpaid",
+    pastBrands: "Watson, Xiaomi, Domino",
+    bestContentLink: "",
+    portfolio: "www.linkedin.com/in/fabian-looa-吕鸿传-b4b20",
+    partnershipTypes: "Affiliate commissions, Paid content creation, Gifted products",
+    paymentPref: "Bank transfer",
+    minRate: "Before campaign live",
+    exclusivity: "Yes, for the right fit",
+    notes: "",
+    confirmed: "Yes, I confirm",
+    status: "Pending"
+  }
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem('pim_'+k)||'null') } catch(e){return null} },
+  set: (k,v) => localStorage.setItem('pim_'+k, JSON.stringify(v))
+};
+let kols = LS.get('kols') || [];
+let campaigns = LS.get('campaigns') || [];
+let formResponses = LS.get('form_responses') || null;
+// Seed with Google Sheet data if never loaded
+if (!formResponses) { formResponses = SHEET_RESPONSES_RAW.map((r,i) => ({...r, id: 'resp_'+i})); LS.set('form_responses', formResponses); }
+let contracts_saved = LS.get('contracts') || [];
+let emails_sent = LS.get('emails_sent') || 0;
+let csvRows = [], csvHeaders = [], selectedKOLs = new Set();
+let contractType = 'affiliate';
+let charts = {};
+
+const COLORS = ['#7c3aed','#2563eb','#16a34a','#d97706','#dc2626','#0891b2','#7c3aed','#db2777'];
+const AVATAR_COLORS = ['#7c3aed','#2563eb','#16a34a','#d97706','#dc2626','#0891b2'];
+
+function avatarColor(name) { return AVATAR_COLORS[name.charCodeAt(0)%AVATAR_COLORS.length]; }
+function initials(name) { return name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase(); }
+function fmt(n) { return n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?(n/1000).toFixed(1)+'K':String(n); }
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard:'Dashboard', kols:'KOL Database', import:'Bulk Import',
+  sourcing:'Sourcing Planner', campaigns:'Campaigns', email:'Email Generator',
+  contract:'Contract Drafter', reports:'Reports', responses:'Form Responses'
+};
+const PAGE_ACTIONS = {
+  campaigns: `<button class="btn btn-primary" onclick="openModal('modal-add-campaign')">+ New Campaign</button>`,
+  kols: `<button class="btn btn-outline" onclick="nav('import')">⬆ Bulk Import</button><button class="btn btn-primary" onclick="openModal('modal-add-kol')">+ Add KOL</button>`,
+};
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.getAttribute('onclick')===`nav('${id}')`) n.classList.add('active'); });
+  document.getElementById('page-title').textContent = PAGE_TITLES[id]||id;
+  document.getElementById('topbar-actions').innerHTML = PAGE_ACTIONS[id]||'';
+  if(id==='kols') { renderKOLTable(); updateBadge(); }
+  if(id==='campaigns') renderCampaignBoard();
+  if(id==='reports') renderReports();
+  if(id==='dashboard') renderDashboard();
+  if(id==='email') { updateEmailPreview(); renderEmailQuickKOLs(); }
+  if(id==='contract') { setTodayDates(); updateContract(); }
+  if(id==='import') { importStep(0); }
+  if(id==='responses') { renderResponses('all'); updateResponseBadges(); }
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg,dur=2500){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ── KOL CRUD ───────────────────────────────────────────────────────────────
+function addKOL() {
+  const name = document.getElementById('ak-name').value.trim();
+  const handle = document.getElementById('ak-handle').value.trim();
+  if(!name||!handle){ toast('⚠ Name and handle are required'); return; }
+  const kol = {
+    id: Date.now(), name, handle,
+    email: document.getElementById('ak-email').value.trim(),
+    platform: document.getElementById('ak-platform').value,
+    followers: parseInt(document.getElementById('ak-followers').value)||0,
+    engagement: parseFloat(document.getElementById('ak-eng').value)||0,
+    niche: document.getElementById('ak-niche').value,
+    country: document.getElementById('ak-country').value,
+    status: document.getElementById('ak-status').value,
+    notes: document.getElementById('ak-notes').value.trim(),
+    added: new Date().toISOString()
+  };
+  kols.push(kol); saveKOLs();
+  closeModal('modal-add-kol');
+  ['ak-name','ak-email','ak-handle','ak-followers','ak-eng','ak-notes'].forEach(id=>document.getElementById(id).value='');
+  renderKOLTable(); updateBadge(); updateDashMetrics();
+  addActivity(`Added KOL: ${name} (${handle})`);
+  toast(`✓ ${name} added to database`);
+}
+
+function deleteKOL(id) {
+  const k = kols.find(x=>x.id===id);
+  if(!confirm(`Delete ${k?.name}?`)) return;
+  kols = kols.filter(x=>x.id!==id); saveKOLs();
+  renderKOLTable(); updateBadge(); updateDashMetrics();
+  toast('KOL removed');
+}
+
+function saveKOLs(){ LS.set('kols',kols); }
+
+function renderKOLTable(){
+  const q = (document.getElementById('kol-search')?.value||'').toLowerCase();
+  const pf = document.getElementById('kol-filter-platform')?.value||'';
+  const ni = document.getElementById('kol-filter-niche')?.value||'';
+  const st = document.getElementById('kol-filter-status')?.value||'';
+  const filtered = kols.filter(k=>{
+    if(q && !k.name.toLowerCase().includes(q) && !k.handle.toLowerCase().includes(q) && !(k.niche||'').toLowerCase().includes(q)) return false;
+    if(pf && k.platform!==pf) return false;
+    if(ni && k.niche!==ni) return false;
+    if(st && k.status!==st) return false;
+    return true;
+  });
+  document.getElementById('kol-table-count').textContent = `${filtered.length} of ${kols.length}`;
+  const statusColor = {Active:'tag-green',Pending:'tag-orange',Invited:'tag-blue',Inactive:'tag-gray'};
+  const tbody = document.getElementById('kol-tbody');
+  tbody.innerHTML = filtered.length ? filtered.map(k=>`
+    <tr>
+      <td><input type="checkbox" class="kol-check" value="${k.id}" onchange="updateSelection()"></td>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="background:${avatarColor(k.name)}">${initials(k.name)}</div>
+        <div><div style="font-weight:600">${k.name}</div><div style="font-size:11px;color:var(--muted)">${k.handle}${k.email?' · '+k.email:''}</div></div>
+      </div></td>
+      <td><span class="tag tag-purple">${k.platform}</span></td>
+      <td>${fmt(k.followers)}</td>
+      <td>${k.engagement?k.engagement+'%':'—'}</td>
+      <td><span class="tag tag-blue">${k.niche||'—'}</span></td>
+      <td><span class="tag ${statusColor[k.status]||'tag-gray'}">${k.status||'—'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-ghost" onclick="quickEmail('${k.name}','${k.handle}')">📧</button>
+        <button class="btn btn-sm btn-ghost" onclick="quickContract('${k.name}','${k.email||''}')">📄</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteKOL(${k.id})">✕</button>
+      </td>
+    </tr>`).join('') :
+    `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">${kols.length?'No KOLs match your filters.':'No KOLs yet — add one or bulk import a CSV.'}</td></tr>`;
+}
+
+function toggleSelectAll(){
+  const checked = document.getElementById('kol-select-all').checked;
+  document.querySelectorAll('.kol-check').forEach(c=>{ c.checked=checked; if(checked) selectedKOLs.add(Number(c.value)); else selectedKOLs.delete(Number(c.value)); });
+  updateSelection();
+}
+function updateSelection(){
+  selectedKOLs = new Set([...document.querySelectorAll('.kol-check:checked')].map(c=>Number(c.value)));
+  const bar = document.getElementById('bulk-action-bar');
+  bar.style.display = selectedKOLs.size ? 'flex' : 'none';
+  document.getElementById('bulk-count').textContent = selectedKOLs.size + ' selected';
+}
+function clearSelection(){ selectedKOLs.clear(); document.querySelectorAll('.kol-check').forEach(c=>c.checked=false); document.getElementById('kol-select-all').checked=false; updateSelection(); }
+function bulkDelete(){ if(!confirm(`Delete ${selectedKOLs.size} KOLs?`)) return; kols=kols.filter(k=>!selectedKOLs.has(k.id)); saveKOLs(); clearSelection(); renderKOLTable(); updateBadge(); updateDashMetrics(); toast('KOLs deleted'); }
+function bulkEmail(){
+  const sel = kols.filter(k=>selectedKOLs.has(k.id));
+  document.getElementById('bulk-email-count').textContent = sel.length;
+  openModal('modal-bulk-email'); updateBulkPreview();
+}
+
+// ── EXPORT ─────────────────────────────────────────────────────────────────
+function exportKOLs(){
+  const headers = ['name','handle','email','platform','followers','engagement','niche','country','status','notes'];
+  const rows = kols.map(k=>headers.map(h=>`"${(k[h]||'').toString().replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','),...rows].join('\n');
+  const a = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='passionation_kols.csv'; a.click();
+  toast('✓ CSV exported');
+}
+
+// ── BULK IMPORT ─────────────────────────────────────────────────────────────
+let importCurrentStep = 0;
+const kolFields = ['name','handle','email','platform','followers','engagement','niche','country','status'];
+const kolFieldLabels = {'name':'Name *','handle':'Handle *','email':'Email','platform':'Platform','followers':'Followers','engagement':'Engagement %','niche':'Niche','country':'Country','status':'Status'};
+
+function importStep(n){
+  for(let i=0;i<4;i++){
+    const el = document.getElementById('import-step-'+i);
+    if(el) el.style.display = i===n?'block':'none';
+    const s = document.getElementById('step-'+i);
+    if(s){ s.className='step'; if(i<n) s.classList.add('done'); else if(i===n) s.classList.add('active'); }
+  }
+  importCurrentStep=n;
+}
+
+function handleCSVFile(input){ if(input.files[0]) parseCSV(input.files[0]); }
+function handleDrop(e){ e.preventDefault(); if(e.dataTransfer.files[0]) parseCSV(e.dataTransfer.files[0]); }
+
+function parseCSV(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const lines = e.target.result.trim().split('\n').map(l=>l.split(',').map(c=>c.trim().replace(/^"|"$/g,'')));
+    csvHeaders = lines[0]; csvRows = lines.slice(1).filter(r=>r.some(c=>c));
+    buildFieldMapper(); importStep(1);
+  };
+  reader.readAsText(file);
+}
+
+function buildFieldMapper(){
+  const mapper = document.getElementById('field-mapper');
+  mapper.innerHTML = kolFields.map(f=>{
+    const guess = csvHeaders.findIndex(h=>h.toLowerCase().includes(f.toLowerCase().replace(' *','')));
+    return `<div class="form-group"><label>${kolFieldLabels[f]||f}</label>
+      <select id="map-${f}">
+        <option value="">— skip —</option>
+        ${csvHeaders.map((h,i)=>`<option value="${i}" ${i===guess?'selected':''}>${h}</option>`).join('')}
+      </select></div>`;
+  }).join('');
+}
+
+function importStep2Preview(){
+  const mapped = {};
+  kolFields.forEach(f=>{ const v=document.getElementById('map-'+f)?.value; if(v!=='') mapped[f]=parseInt(v); });
+  const rows = csvRows.slice(0,5).map(r=>{
+    const obj={}; for(const [f,i] of Object.entries(mapped)) obj[f]=r[i]||'';
+    return obj;
+  });
+  const th = '<tr>'+Object.keys(mapped).map(f=>`<th>${kolFieldLabels[f]||f}</th>`).join('')+'</tr>';
+  const tb = rows.map(r=>'<tr>'+Object.keys(mapped).map(f=>`<td>${r[f]||''}</td>`).join('')+'</tr>').join('');
+  document.getElementById('preview-table').innerHTML='<thead>'+th+'</thead><tbody>'+tb+'</tbody>';
+  document.getElementById('preview-count').textContent = `${csvRows.length} rows to import (showing first 5)`;
+}
+
+function downloadTemplate(){
+  const csv = 'name,handle,email,platform,followers,engagement,niche,country,status\nSarah Lim,@sarahlim_,sarah@email.com,Instagram,15000,4.2,Beauty,Malaysia,Active';
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='passionation_kol_template.csv'; a.click();
+}
+
+// Override importStep to call preview builder
+const _origImportStep = importStep;
+function importStep(n){
+  _origImportStep(n);
+  if(n===2) importStep2Preview();
+  if(n===3) doImport();
+}
+
+function doImport(){
+  const mapped={};
+  kolFields.forEach(f=>{ const v=document.getElementById('map-'+f)?.value; if(v!==''&&v!==undefined) mapped[f]=parseInt(v); });
+  let added=0;
+  csvRows.forEach(r=>{
+    const obj={id:Date.now()+Math.random(),added:new Date().toISOString()};
+    for(const[f,i] of Object.entries(mapped)) obj[f]=(r[i]||'').trim();
+    obj.followers=parseInt(obj.followers)||0;
+    obj.engagement=parseFloat(obj.engagement)||0;
+    if(obj.name||obj.handle){ kols.push(obj); added++; }
+  });
+  saveKOLs(); updateBadge(); updateDashMetrics();
+  document.getElementById('import-done-title').textContent = `${added} KOLs Imported!`;
+  document.getElementById('import-done-sub').textContent = `Your database now has ${kols.length} KOLs total.`;
+  addActivity(`Bulk imported ${added} KOLs via CSV`);
+  toast(`✓ ${added} KOLs imported`);
+}
+
+// ── SOURCING PLANNER ────────────────────────────────────────────────────────
+function runSourcing(){
+  const niche = document.getElementById('src-niche').value;
+  const minF = parseInt(document.getElementById('src-minf').value)||1000;
+  const platform = document.getElementById('src-platform').value;
+  const budget = parseFloat(document.getElementById('src-budget').value)||0;
+  const matches = kols.filter(k=>{
+    if(k.niche && niche && !k.niche.toLowerCase().includes(niche.toLowerCase())) return false;
+    if(k.followers < minF) return false;
+    if(platform!=='Any' && k.platform && k.platform!==platform) return false;
+    return true;
+  });
+  document.getElementById('sourcing-count').textContent = `${matches.length} matches found`;
+  const estCostPerKOL = (f) => f<10000?200:f<50000?500:1500;
+  const tbody = document.getElementById('sourcing-tbody');
+  tbody.innerHTML = matches.length ? matches.map(k=>{
+    const cost = estCostPerKOL(k.followers);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="background:${avatarColor(k.name)};width:28px;height:28px;font-size:11px">${initials(k.name)}</div>
+        <div><div style="font-weight:600">${k.name}</div><div style="font-size:11px;color:var(--muted)">${k.handle}</div></div>
+      </div></td>
+      <td><span class="tag tag-purple">${k.platform||'—'}</span></td>
+      <td>${fmt(k.followers)}</td>
+      <td><span class="tag tag-blue">${k.niche||'—'}</span></td>
+      <td>~RM ${cost}</td>
+      <td><button class="btn btn-sm btn-success" onclick="quickEmail('${k.name}','${k.handle}')">Invite</button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">No KOLs in your database match these criteria. <span style="color:var(--primary);cursor:pointer" onclick="nav('import')">Import more →</span></td></tr>`;
+
+  if(budget>0 && matches.length){
+    const totalEst = matches.reduce((a,k)=>a+estCostPerKOL(k.followers),0);
+    const canAfford = matches.filter(k=>estCostPerKOL(k.followers)<=budget/matches.length).length;
+    document.getElementById('budget-result').innerHTML = `
+      <div style="margin-bottom:12px"><div class="metric-label" style="margin-bottom:4px">Budget</div><div style="font-size:22px;font-weight:800">RM ${budget.toLocaleString()}</div></div>
+      <div style="margin-bottom:12px"><div class="metric-label" style="margin-bottom:4px">Est. Total Cost (all ${matches.length})</div><div style="font-size:18px;font-weight:700;color:${totalEst>budget?'var(--danger)':'var(--success)'}">RM ${totalEst.toLocaleString()}</div></div>
+      <div class="progress"><div class="progress-bar" style="width:${Math.min(100,budget/totalEst*100)}%;background:${totalEst>budget?'var(--danger)':'var(--success)'}"></div></div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted)">Budget covers approx. <strong>${canAfford} KOLs</strong> within range.</div>`;
+  }
+}
+
+// ── CAMPAIGNS ──────────────────────────────────────────────────────────────
+const campStages = ['Planning','Active','Review','Completed'];
+function addCampaign(){
+  const name = document.getElementById('camp-name').value.trim();
+  if(!name){ toast('⚠ Campaign name required'); return; }
+  const camp = {
+    id:Date.now(), name,
+    type: document.getElementById('camp-type').value,
+    budget: parseFloat(document.getElementById('camp-budget').value)||0,
+    start: document.getElementById('camp-start').value,
+    end: document.getElementById('camp-end').value,
+    brief: document.getElementById('camp-brief').value,
+    kolTarget: parseInt(document.getElementById('camp-kol-target').value)||0,
+    stage:'Planning', created: new Date().toISOString()
+  };
+  campaigns.push(camp); LS.set('campaigns',campaigns);
+  closeModal('modal-add-campaign');
+  ['camp-name','camp-budget','camp-start','camp-end','camp-brief','camp-kol-target'].forEach(id=>document.getElementById(id).value='');
+  renderCampaignBoard(); updateDashMetrics();
+  addActivity(`Created campaign: ${name}`);
+  toast(`✓ Campaign "${name}" created`);
+}
+
+function moveCampaign(id,stage){
+  const c=campaigns.find(x=>x.id===id); if(!c) return;
+  c.stage=stage; LS.set('campaigns',campaigns); renderCampaignBoard();
+}
+
+function renderCampaignBoard(){
+  const board=document.getElementById('campaign-board');
+  const stageColors={'Planning':'#7c3aed','Active':'#16a34a','Review':'#d97706','Completed':'#6b6b80'};
+  board.innerHTML = campStages.map(s=>{
+    const cols = campaigns.filter(c=>c.stage===s);
+    return `<div class="kanban-col">
+      <div class="kanban-col-header"><span style="color:${stageColors[s]}">${s}</span><span class="kanban-count">${cols.length}</span></div>
+      ${cols.map(c=>{
+        const progress = c.stage==='Completed'?100:c.stage==='Review'?75:c.stage==='Active'?40:10;
+        return `<div class="kanban-card" onclick="showCampDetail(${c.id})">
+          <div class="kanban-card-title">${c.name}</div>
+          <div class="kanban-card-meta">${c.type}${c.budget?' · RM '+c.budget.toLocaleString():''}</div>
+          ${c.start?`<div class="kanban-card-meta" style="margin-top:4px">📅 ${c.start}${c.end?' → '+c.end:''}</div>`:''}
+          <div class="progress" style="margin-top:8px"><div class="progress-bar" style="width:${progress}%"></div></div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            ${campStages.filter(st=>st!==s).map(st=>`<button class="btn btn-sm btn-ghost" style="font-size:10px;padding:3px 8px" onclick="event.stopPropagation();moveCampaign(${c.id},'${st}')">→ ${st}</button>`).join('')}
+            <button class="btn btn-sm btn-danger" style="font-size:10px;padding:3px 8px;margin-left:auto" onclick="event.stopPropagation();deleteCampaign(${c.id})">✕</button>
+          </div>
+        </div>`;
+      }).join('')}
+      <div style="text-align:center;margin-top:6px">
+        <button class="btn btn-sm btn-ghost" style="width:100%;font-size:11px;color:var(--muted)" onclick="openModal('modal-add-campaign')">+ Add</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteCampaign(id){ campaigns=campaigns.filter(c=>c.id!==id); LS.set('campaigns',campaigns); renderCampaignBoard(); updateDashMetrics(); toast('Campaign deleted'); }
+function showCampDetail(id){ /* expand inline - brief toast */ const c=campaigns.find(x=>x.id===id); if(c?.brief) toast(c.brief.slice(0,80)); }
+
+// ── EMAIL GENERATOR ─────────────────────────────────────────────────────────
+const emailTemplates = {
+  invite: (v)=>`Subject: Exciting Collaboration Opportunity with ${v.brand||'Passionation'} ✨
+
+Hi ${v.name||'[Name]'},
+
+I hope this message finds you well! My name is ${v.sender||'[Your Name]'} from ${v.brand||'Passionation'}.
+
+We've been following your content and absolutely love the authentic, engaging way you connect with your audience. Your passion for ${v.product||'lifestyle'} content really stands out, and we believe you'd be a perfect fit for our brand.
+
+We'd love to invite you to collaborate with us on an exciting campaign featuring ${v.product||'our latest product'}. Here's what we're offering:
+
+✅ Compensation: ${v.fee||'TBD'}
+📅 Campaign Period: ${v.date||'TBD'}
+🎁 Product/Gift: ${v.product||'our products'}
+
+${v.notes?'Additional details:\n'+v.notes+'\n\n':''}This would be a great opportunity for both of us to create amazing content together and reach your engaged audience.
+
+Would you be interested in learning more? I'd love to send you our full campaign brief and discuss the details further.
+
+Looking forward to hearing from you!
+
+Warm regards,
+${v.sender||'[Your Name]'}
+Passionation`,
+
+  brief: (v)=>`Subject: Campaign Brief — ${v.brand||'Passionation'} x ${v.name||'[Your Handle]'}
+
+Hi ${v.name||'[Name]'},
+
+Thank you for agreeing to collaborate with us! 🎉 Here's everything you need to know about the campaign.
+
+━━ CAMPAIGN BRIEF ━━
+
+Brand: ${v.brand||'Passionation'}
+Product: ${v.product||'[Product]'}
+Your Fee/Commission: ${v.fee||'TBD'}
+Go-Live Date: ${v.date||'TBD'}
+
+━━ DELIVERABLES ━━
+${v.notes||'• 1x Instagram Reel (60 sec)\n• 3x Instagram Stories\n• 1x TikTok video'}
+
+━━ KEY MESSAGES ━━
+• Highlight the product benefits naturally
+• Use your own authentic voice — don't over-script
+• Include our tracking link / promo code in bio or swipe-up
+
+━━ CONTENT GUIDELINES ━━
+• Tag @passionation in your post
+• Use hashtag #Passionation
+• Disclose as #ad or #sponsored as required by your local guidelines
+• Submit content for approval 48 hours before posting
+
+Please reply to confirm you've received this brief.
+
+Any questions? Don't hesitate to reach out!
+
+Best,
+${v.sender||'[Your Name]'}
+Passionation`,
+
+  followup: (v)=>`Subject: Following Up — ${v.brand||'Passionation'} Collaboration
+
+Hi ${v.name||'[Name]'},
+
+I just wanted to follow up on my previous message about a potential collaboration with ${v.brand||'Passionation'}.
+
+We're still very excited about the possibility of working with you on our ${v.product||'upcoming campaign'}, and I wanted to make sure my email didn't get lost in your inbox!
+
+Quick recap of the offer:
+• Product: ${v.product||'[Product]'}
+• Compensation: ${v.fee||'TBD'}
+• Timeline: ${v.date||'TBD'}
+
+${v.notes?'Additional note: '+v.notes+'\n\n':''}If you're interested or have any questions, please feel free to reply to this email or reach out at your convenience. We're flexible and happy to discuss terms.
+
+Looking forward to hearing from you!
+
+Best,
+${v.sender||'[Your Name]'}
+Passionation`,
+
+  approval: (v)=>`Subject: Content Review Request — ${v.brand||'Passionation'} Campaign
+
+Hi ${v.name||'[Name]'},
+
+Thank you for creating content for our ${v.brand||'Passionation'} campaign! 🙏
+
+Please submit your draft content for review before the posting date (${v.date||'TBD'}) so we can ensure everything aligns with campaign guidelines.
+
+How to submit:
+1. Send your draft video/photo + caption via email or WeTransfer
+2. Our team will review within 24 hours
+3. You'll receive feedback or approval before the go-live date
+
+${v.notes?'Notes from our team:\n'+v.notes+'\n\n':''}Once approved, you're all set to post! Remember to send us the live post link after publishing.
+
+Thank you for being such a great partner! 💜
+
+Best,
+${v.sender||'[Your Name]'}
+Passionation`,
+
+  payment: (v)=>`Subject: Payment Confirmation — ${v.brand||'Passionation'} Campaign ✅
+
+Hi ${v.name||'[Name]'},
+
+Great news! Your payment for the ${v.brand||'Passionation'} x ${v.product||'campaign'} collaboration has been processed.
+
+Payment Details:
+• Amount: ${v.fee||'[Amount]'}
+• Campaign: ${v.product||'[Campaign]'}
+• Payment Date: ${v.date||new Date().toLocaleDateString()}
+• Method: Bank Transfer / E-wallet
+
+Please allow 1–3 business days for the funds to reflect in your account.
+
+${v.notes?'Notes: '+v.notes+'\n\n':''}If you have any questions or don't receive the payment within 3 business days, please don't hesitate to contact us.
+
+Thank you for your amazing work on this campaign — we truly appreciate your dedication and creativity! 🌟
+
+Best regards,
+${v.sender||'[Your Name]'}
+Passionation`,
+
+  thankyou: (v)=>`Subject: Thank You! Wrapping Up ${v.brand||'Passionation'} Campaign 💜
+
+Hi ${v.name||'[Name]'},
+
+The ${v.brand||'Passionation'} x ${v.product||''} campaign has officially wrapped up, and we wanted to take a moment to say a huge THANK YOU!
+
+Your content was absolutely amazing — authentic, creative, and genuinely resonated with your audience. We're so grateful to have had you as part of this campaign.
+
+Campaign Summary:
+• Campaign: ${v.product||'[Campaign]'}
+• Period: Ended ${v.date||'recently'}
+
+${v.notes?v.notes+'\n\n':''}We'd love to continue working with you on future campaigns! You'll be the first to know when our next opportunity comes up.
+
+Until then, keep creating amazing content — you're truly a star! ⭐
+
+With gratitude,
+${v.sender||'[Your Name]'}
+Passionation`
+};
+
+function getEmailVars(){
+  return {
+    name: document.getElementById('em-name')?.value||'',
+    sender: document.getElementById('em-sender')?.value||'',
+    brand: document.getElementById('em-brand')?.value||'',
+    product: document.getElementById('em-product')?.value||'',
+    fee: document.getElementById('em-fee')?.value||'',
+    date: document.getElementById('em-date')?.value||'',
+    notes: document.getElementById('em-notes')?.value||''
+  };
+}
+function updateEmailPreview(){
+  const type = document.getElementById('email-template')?.value||'invite';
+  const v = getEmailVars();
+  const text = emailTemplates[type]?.(v)||'';
+  document.getElementById('email-preview').textContent = text;
+}
+function copyEmail(){
+  const type = document.getElementById('email-template')?.value||'invite';
+  const v = getEmailVars();
+  const text = emailTemplates[type]?.(v)||'';
+  navigator.clipboard.writeText(text).then(()=>toast('✓ Email copied to clipboard'));
+  emails_sent++; LS.set('emails_sent',emails_sent);
+  updateDashMetrics();
+}
+function resetEmail(){ ['em-name','em-sender','em-brand','em-product','em-fee','em-notes'].forEach(id=>document.getElementById(id).value=''); document.getElementById('em-date').value=''; updateEmailPreview(); }
+function quickEmail(name,handle){ nav('email'); setTimeout(()=>{ document.getElementById('em-name').value=name; updateEmailPreview(); },100); }
+function renderEmailQuickKOLs(){
+  const el=document.getElementById('email-quick-kols');
+  if(!el) return;
+  el.innerHTML = kols.slice(0,8).map(k=>`<button class="btn btn-sm btn-outline" onclick="document.getElementById('em-name').value='${k.name}';updateEmailPreview()">${k.name}</button>`).join('');
+}
+
+// ── BULK EMAIL ─────────────────────────────────────────────────────────────
+function updateBulkPreview(){
+  const type = document.getElementById('bulk-template')?.value||'invite';
+  const firstKOL = kols.find(k=>selectedKOLs.has(k.id))||{name:'[KOL Name]'};
+  const v = {
+    name: firstKOL.name,
+    sender: document.getElementById('bulk-sender')?.value||'[Your Name]',
+    brand: document.getElementById('bulk-brand')?.value||'Passionation',
+    product: document.getElementById('bulk-product')?.value||'[Product]',
+    fee: document.getElementById('bulk-fee')?.value||'TBD',
+    date: ''
+  };
+  const preview = (emailTemplates[type]?.(v)||'').slice(0,400)+'...';
+  const el=document.getElementById('bulk-preview');
+  if(el) el.textContent=preview;
+}
+function sendBulkEmail(){
+  const type = document.getElementById('bulk-template')?.value||'invite';
+  const allEmails = kols.filter(k=>selectedKOLs.has(k.id)).map(k=>{
+    const v={ name:k.name, sender:document.getElementById('bulk-sender')?.value||'', brand:document.getElementById('bulk-brand')?.value||'', product:document.getElementById('bulk-product')?.value||'', fee:document.getElementById('bulk-fee')?.value||'', date:'' };
+    return `\n\n═══ EMAIL TO: ${k.name} (${k.email||k.handle}) ═══\n\n`+(emailTemplates[type]?.(v)||'');
+  }).join('');
+  navigator.clipboard.writeText(allEmails).then(()=>toast(`✓ ${selectedKOLs.size} emails copied`));
+  emails_sent+=selectedKOLs.size; LS.set('emails_sent',emails_sent);
+  closeModal('modal-bulk-email'); clearSelection(); updateDashMetrics();
+  addActivity(`Sent bulk email to ${selectedKOLs.size} KOLs`);
+}
+
+// ── CONTRACT DRAFTER ────────────────────────────────────────────────────────
+function contractTab(type, el){
+  contractType=type;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderExtraFields(); updateContract();
+}
+function renderExtraFields(){
+  const el=document.getElementById('ct-extra-fields');
+  if(contractType==='affiliate'){
+    el.innerHTML=`<div class="form-row">
+      <div class="form-group"><label>Commission Rate (%)</label><input id="ct-commission" placeholder="10" oninput="updateContract()"></div>
+      <div class="form-group"><label>Tracking / Affiliate Code</label><input id="ct-code" placeholder="SARAH10" oninput="updateContract()"></div>
+    </div>`;
+  } else if(contractType==='ambassador'){
+    el.innerHTML=`<div class="form-row">
+      <div class="form-group"><label>Ambassador Duration</label><input id="ct-duration" placeholder="6 months" oninput="updateContract()"></div>
+      <div class="form-group"><label>Exclusivity Scope</label><input id="ct-exclusivity" placeholder="Beauty category in Malaysia" oninput="updateContract()"></div>
+    </div>`;
+  } else { el.innerHTML=''; }
+}
+function setTodayDates(){
+  const today = new Date().toISOString().slice(0,10);
+  if(!document.getElementById('ct-date').value) document.getElementById('ct-date').value=today;
+}
+function updateContract(){
+  const v = {
+    kol: document.getElementById('ct-kol')?.value||'[Influencer Name]',
+    ic: document.getElementById('ct-ic')?.value||'[IC/Passport No.]',
+    email: document.getElementById('ct-kol-email')?.value||'[Email]',
+    brand: document.getElementById('ct-brand')?.value||'[Company Name]',
+    campaign: document.getElementById('ct-campaign')?.value||'[Campaign Name]',
+    date: document.getElementById('ct-date')?.value||'[Date]',
+    start: document.getElementById('ct-start')?.value||'[Start Date]',
+    end: document.getElementById('ct-end')?.value||'[End Date]',
+    deliverables: document.getElementById('ct-deliverables')?.value||'[To be specified]',
+    payment: document.getElementById('ct-payment')?.value||'[To be specified]',
+    clauses: document.getElementById('ct-clauses')?.value||'',
+    commission: document.getElementById('ct-commission')?.value||'',
+    code: document.getElementById('ct-code')?.value||'',
+    duration: document.getElementById('ct-duration')?.value||'',
+    exclusivity: document.getElementById('ct-exclusivity')?.value||''
+  };
+  document.getElementById('contract-preview').textContent = buildContract(v);
+}
+function buildContract(v){
+  const typeTitle = contractType==='affiliate'?'AFFILIATE CONTENT CREATOR AGREEMENT':contractType==='ambassador'?'BRAND AMBASSADOR AGREEMENT':'INFLUENCER COLLABORATION AGREEMENT';
+  let extra = '';
+  if(contractType==='affiliate') extra = `\n5. AFFILIATE PROGRAMME\n5.1 The Creator will be provided with a unique affiliate/promo code: ${v.code||'[CODE]'}\n5.2 The Creator earns a commission of ${v.commission||'[X]'}% on all verified sales attributed to their unique link or code.\n5.3 Commissions will be tracked via the Passionation affiliate platform and paid monthly.\n`;
+  if(contractType==='ambassador') extra = `\n5. AMBASSADORSHIP TERMS\n5.1 Duration of ambassadorship: ${v.duration||'[Duration]'}\n5.2 Exclusivity scope: ${v.exclusivity||'[Scope]'}\n5.3 The Ambassador agrees not to promote directly competing brands within the defined exclusivity scope during the term of this agreement.\n`;
+  return `${typeTitle}
+
+This Agreement is entered into as of ${v.date} between:
+
+COMPANY:   ${v.brand}
+           ("the Company")
+
+CREATOR:   ${v.kol}
+           IC/Passport: ${v.ic}
+           Email: ${v.email}
+           ("the Creator")
+
+1. CAMPAIGN DETAILS
+1.1 Campaign Name: ${v.campaign}
+1.2 Campaign Period: ${v.start} to ${v.end}
+
+2. DELIVERABLES
+The Creator agrees to produce and publish the following content:
+
+${v.deliverables}
+
+All content must be published within the agreed campaign period unless otherwise agreed in writing.
+
+3. COMPENSATION
+${v.payment}
+
+Payment will be made within 14 working days of content going live and verification of delivery, unless otherwise stated.
+${extra}
+4. CONTENT RIGHTS & USAGE
+4.1 The Creator grants the Company a non-exclusive, royalty-free licence to repost, reshare, and use the created content across the Company's own channels for up to 12 months.
+4.2 The Creator retains full ownership of their original content.
+4.3 The Creator must disclose the commercial relationship in accordance with applicable advertising standards (e.g., #ad, #sponsored, #gifted).
+
+5. CONFIDENTIALITY
+Both parties agree to keep the terms of this Agreement confidential unless disclosure is required by law.
+
+6. REPRESENTATIONS
+The Creator represents that:
+(a) They have the right to enter into this Agreement;
+(b) The content will not infringe any third-party rights;
+(c) The content will comply with all applicable laws and platform community guidelines.
+${v.clauses?'\n7. ADDITIONAL TERMS\n'+v.clauses+'\n':''}
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first written above.
+
+COMPANY:
+
+Signature: _______________________
+Name: ___________________________
+Designation: _____________________
+Date: ${v.date}
+
+
+CREATOR:
+
+Signature: _______________________
+Name: ${v.kol}
+IC/Passport: ${v.ic}
+Date: ___________________________
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This document was generated by Passionation Influencer Hub.
+`;
+}
+function copyContract(){
+  const text=document.getElementById('contract-preview').textContent;
+  navigator.clipboard.writeText(text).then(()=>toast('✓ Contract copied to clipboard'));
+}
+function saveContract(){
+  const text=document.getElementById('contract-preview').textContent;
+  const name=document.getElementById('ct-kol')?.value||'Unknown';
+  contracts_saved.push({id:Date.now(),name,type:contractType,text,saved:new Date().toISOString()});
+  LS.set('contracts',contracts_saved); updateDashMetrics();
+  addActivity(`Drafted ${contractType} contract for ${name}`);
+  toast(`✓ Contract for ${name} saved`);
+}
+function quickContract(name,email){ nav('contract'); setTimeout(()=>{ document.getElementById('ct-kol').value=name; document.getElementById('ct-kol-email').value=email; document.getElementById('ct-brand').value='Passionation Sdn Bhd'; updateContract(); },100); }
+
+// ── REPORTS ────────────────────────────────────────────────────────────────
+function renderReports(){
+  const totalFollowers = kols.reduce((a,k)=>a+(k.followers||0),0);
+  const engRates = kols.filter(k=>k.engagement>0).map(k=>k.engagement);
+  const avgEng = engRates.length?(engRates.reduce((a,b)=>a+b,0)/engRates.length).toFixed(1)+'%':'—';
+  const nano = kols.filter(k=>k.followers>=1000&&k.followers<10000).length;
+  const platforms = [...new Set(kols.map(k=>k.platform).filter(Boolean))];
+  document.getElementById('r-reach').textContent = fmt(totalFollowers);
+  document.getElementById('r-eng').textContent = avgEng;
+  document.getElementById('r-nano').textContent = nano;
+  document.getElementById('r-platforms').textContent = platforms[0]||'—';
+
+  buildChart('chart-platform','doughnut', getPlatformData());
+  buildChart('chart-tier','bar', getTierData());
+  buildChart('chart-niche2','bar', getNicheData());
+  buildChart('chart-status','doughnut', getStatusData());
+}
+function buildChart(id, type, {labels,data,colors}){
+  const ctx=document.getElementById(id)?.getContext('2d');
+  if(!ctx) return;
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(ctx,{type,data:{labels,datasets:[{data,backgroundColor:colors||COLORS,borderWidth:0,borderRadius:type==='bar'?6:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}},scales:type==='bar'?{y:{beginAtZero:true,grid:{color:'#f0f0f4'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}:{}}});
+}
+function getPlatformData(){ const c={}; kols.forEach(k=>{ if(k.platform) c[k.platform]=(c[k.platform]||0)+1; }); return {labels:Object.keys(c),data:Object.values(c)}; }
+function getNicheData(){ const c={}; kols.forEach(k=>{ if(k.niche) c[k.niche]=(c[k.niche]||0)+1; }); return {labels:Object.keys(c),data:Object.values(c)}; }
+function getTierData(){
+  const tiers=[['Nano (1K–10K)',1000,10000],['Micro (10K–100K)',10000,100000],['Macro (100K–1M)',100000,1000000],['Mega (1M+)',1000000,Infinity]];
+  return {labels:tiers.map(t=>t[0]),data:tiers.map(t=>kols.filter(k=>k.followers>=t[1]&&k.followers<t[2]).length),colors:['#7c3aed','#2563eb','#16a34a','#d97706']};
+}
+function getStatusData(){ const c={}; kols.forEach(k=>{ const s=k.status||'Unknown'; c[s]=(c[s]||0)+1; }); return {labels:Object.keys(c),data:Object.values(c)}; }
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+function updateDashMetrics(){
+  const totalFollowers = kols.reduce((a,k)=>a+(k.followers||0),0);
+  const engRates = kols.filter(k=>k.engagement>0).map(k=>k.engagement);
+  const avgEng = engRates.length?(engRates.reduce((a,b)=>a+b,0)/engRates.length).toFixed(1)+'%':'—';
+  document.getElementById('m-kols').textContent = kols.length;
+  document.getElementById('m-campaigns').textContent = campaigns.filter(c=>c.stage==='Active').length;
+  document.getElementById('m-emails').textContent = emails_sent;
+  document.getElementById('m-contracts').textContent = contracts_saved.length;
+  document.getElementById('m-reach').textContent = fmt(totalFollowers);
+  document.getElementById('m-eng').textContent = avgEng;
+}
+function renderDashboard(){
+  updateDashMetrics();
+  // campaign summary
+  const el=document.getElementById('dash-campaigns');
+  if(campaigns.length){
+    el.innerHTML=campaigns.slice(0,4).map(c=>{
+      const progress=c.stage==='Completed'?100:c.stage==='Review'?75:c.stage==='Active'?40:10;
+      const sc={'Planning':'tag-purple','Active':'tag-green','Review':'tag-orange','Completed':'tag-gray'};
+      return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:13px;font-weight:600">${c.name}</div><span class="tag ${sc[c.stage]||'tag-gray'}">${c.stage}</span></div><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><div style="font-size:11px;color:var(--muted);margin-top:3px">${c.type}${c.budget?' · RM '+c.budget.toLocaleString():''}</div></div>`;
+    }).join('');
+  }
+  // niche chart
+  const {labels,data} = getNicheData();
+  const ctx=document.getElementById('chart-niche')?.getContext('2d');
+  if(ctx){ if(charts['dash-niche']) charts['dash-niche'].destroy(); charts['dash-niche']=new Chart(ctx,{type:'doughnut',data:{labels:labels.length?labels:['No data yet'],datasets:[{data:data.length?data:[1],backgroundColor:data.length?COLORS:['#e5e7eb'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}}}}); }
+}
+
+function addActivity(text){ const a=LS.get('activity')||[]; a.unshift({text,time:new Date().toISOString()}); LS.set('activity',a.slice(0,20)); renderActivity(); }
+function renderActivity(){
+  const acts=LS.get('activity')||[];
+  const el=document.getElementById('dash-activity'); if(!el) return;
+  const base=[{text:'Welcome to Passionation Influencer Hub!',time:new Date().toISOString()}];
+  const all=[...acts,...base];
+  el.innerHTML=all.slice(0,8).map(a=>`<div class="activity-item"><div class="activity-dot" style="background:var(--primary)"></div><div class="activity-content"><div class="activity-text">${a.text}</div><div class="activity-time">${new Date(a.time).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div></div></div>`).join('');
+}
+
+// ── FORM RESPONSES ─────────────────────────────────────────────────────────
+let responsesFilter = 'all';
+function filterResponses(f){ responsesFilter=f; renderResponses(f); }
+
+function followerMidpoint(range){
+  if(!range) return 0;
+  if(range.includes('1,000')&&range.includes('5,000')) return 3000;
+  if(range.includes('5,001')&&range.includes('10,000')) return 7500;
+  if(range.includes('10,001')&&range.includes('50,000')) return 25000;
+  if(range.includes('50,001')&&range.includes('100,000')) return 75000;
+  if(range.includes('100,001')) return 150000;
+  return 5000;
+}
+function engMidpoint(rate){
+  if(!rate) return 0;
+  if(rate.includes('More than 10')) return 10.5;
+  if(rate.includes('6')&&rate.includes('10')) return 8;
+  if(rate.includes('3')&&rate.includes('6')) return 4.5;
+  if(rate.includes('1')&&rate.includes('3')) return 2;
+  return 1;
+}
+function primaryNiche(niches){
+  if(!niches) return 'Lifestyle';
+  const n = niches.split(',')[0].trim();
+  if(n.includes('Beauty')) return 'Beauty';
+  if(n.includes('Fashion')) return 'Fashion';
+  if(n.includes('Fitness')) return 'Fitness';
+  if(n.includes('Food')) return 'Food';
+  if(n.includes('Travel')) return 'Travel';
+  if(n.includes('Finance')||n.includes('Business')) return 'Lifestyle';
+  if(n.includes('Tech')) return 'Tech';
+  if(n.includes('Parenting')||n.includes('Family')) return 'Parenting';
+  return 'Lifestyle';
+}
+
+function renderResponses(filter){
+  responsesFilter = filter || responsesFilter;
+  const list = document.getElementById('responses-list'); if(!list) return;
+  const filtered = formResponses.filter(r => filter==='all' || r.status===filter);
+  const statusColor = {Pending:'tag-orange',Approved:'tag-green',Rejected:'tag-red'};
+
+  if(!filtered.length){
+    list.innerHTML=`<div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--muted)">No ${filter==='all'?'':filter.toLowerCase()} applications.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r=>`
+    <div class="card" style="margin-bottom:14px" id="resp-card-${r.id}">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar" style="background:${avatarColor(r.fullName)};width:40px;height:40px;font-size:15px">${initials(r.fullName)}</div>
+          <div>
+            <div style="font-weight:700;font-size:15px">${r.fullName}</div>
+            <div style="font-size:12px;color:var(--muted)">${r.email} · ${r.country} · Applied ${r.timestamp}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="tag ${statusColor[r.status]||'tag-gray'}">${r.status}</span>
+          ${r.status==='Pending'?`
+            <button class="btn btn-sm btn-success" onclick="approveResponse('${r.id}')">✓ Approve → Add KOL</button>
+            <button class="btn btn-sm btn-danger" onclick="rejectResponse('${r.id}')">✕ Reject</button>
+          `:''}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="grid-3" style="gap:12px;margin-bottom:12px">
+          <div><div class="metric-label" style="margin-bottom:4px">Platform</div>
+            <span class="tag tag-purple">${r.primaryPlatform}</span>
+            ${r.instagramHandle?`<div style="font-size:12px;color:var(--muted);margin-top:3px">${r.instagramHandle}</div>`:''}
+          </div>
+          <div><div class="metric-label" style="margin-bottom:4px">Followers</div>
+            <div style="font-weight:700">${r.followerRange}</div>
+          </div>
+          <div><div class="metric-label" style="margin-bottom:4px">Engagement</div>
+            <div style="font-weight:700">${r.engagementRate}</div>
+          </div>
+          <div><div class="metric-label" style="margin-bottom:4px">Niches</div>
+            <div style="font-size:12px">${r.niches}</div>
+          </div>
+          <div><div class="metric-label" style="margin-bottom:4px">Partnership Interest</div>
+            <div style="font-size:12px">${r.partnershipTypes}</div>
+          </div>
+          <div><div class="metric-label" style="margin-bottom:4px">Payment Preference</div>
+            <div style="font-size:12px">${r.paymentPref}</div>
+          </div>
+        </div>
+        ${r.contentStyle?`<div style="background:#f8f8fc;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:10px"><strong>Content style:</strong> ${r.contentStyle}</div>`:''}
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)">
+          ${r.pastBrands?`<span>🤝 Past brands: <strong>${r.pastBrands}</strong></span>`:''}
+          ${r.brandExperience?`<span>💼 ${r.brandExperience}</span>`:''}
+          ${r.exclusivity?`<span>🔒 Exclusivity: ${r.exclusivity}</span>`:''}
+          ${r.minRate?`<span>💰 Min rate: ${r.minRate}</span>`:''}
+          ${r.portfolio?`<span>🔗 <a href="https://${r.portfolio.replace(/^https?:\/\//,'')}" target="_blank" style="color:var(--primary)">${r.portfolio}</a></span>`:''}
+          ${r.referral?`<span>📣 Found via: ${r.referral}</span>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function approveResponse(id){
+  const r = formResponses.find(x=>x.id===id); if(!r) return;
+  r.status = 'Approved'; LS.set('form_responses', formResponses);
+  // Add to KOL database
+  const kol = {
+    id: Date.now(), name: r.fullName,
+    handle: r.instagramHandle || r.tiktokHandle || r.fullName,
+    email: r.email, platform: r.primaryPlatform,
+    followers: followerMidpoint(r.followerRange),
+    engagement: engMidpoint(r.engagementRate),
+    niche: primaryNiche(r.niches),
+    country: r.country, status: 'Active',
+    notes: `From form. Niches: ${r.niches}. Brands: ${r.pastBrands||'—'}. Portfolio: ${r.portfolio||'—'}`,
+    added: new Date().toISOString()
+  };
+  kols.push(kol); saveKOLs(); updateBadge(); updateDashMetrics();
+  renderResponses(responsesFilter); updateResponseBadges();
+  addActivity(`Approved application: ${r.fullName} → added to KOL database`);
+  toast(`✓ ${r.fullName} approved and added to KOL database`);
+}
+
+function rejectResponse(id){
+  const r = formResponses.find(x=>x.id===id); if(!r) return;
+  r.status = 'Rejected'; LS.set('form_responses', formResponses);
+  renderResponses(responsesFilter); updateResponseBadges();
+  addActivity(`Rejected application from ${r.fullName}`);
+  toast(`Application from ${r.fullName} rejected`);
+}
+
+function updateResponseBadges(){
+  const pending = formResponses.filter(r=>r.status==='Pending').length;
+  const approved = formResponses.filter(r=>r.status==='Approved').length;
+  const rejected = formResponses.filter(r=>r.status==='Rejected').length;
+  const badge = document.getElementById('responses-badge');
+  if(badge) badge.textContent = pending;
+  const ca=document.getElementById('resp-count-all'); if(ca) ca.textContent=formResponses.length;
+  const cp=document.getElementById('resp-count-pending'); if(cp) cp.textContent=pending;
+  const capp=document.getElementById('resp-count-approved'); if(capp) capp.textContent=approved;
+  const cr=document.getElementById('resp-count-rejected'); if(cr) cr.textContent=rejected;
+}
+
+// ── BADGE ──────────────────────────────────────────────────────────────────
+function updateBadge(){ const el=document.getElementById('kol-count-badge'); if(el) el.textContent=kols.length; }
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  updateBadge(); updateDashMetrics(); renderDashboard(); renderActivity(); updateResponseBadges();
+  renderExtraFields(); updateContract(); updateEmailPreview();
+  // seed demo data if empty
+  if(!kols.length){
+    const demo=[
+      {id:1,name:'Aisha Rahman',handle:'@aishabeauty',email:'aisha@email.com',platform:'Instagram',followers:8500,engagement:5.2,niche:'Beauty',country:'Malaysia',status:'Active',added:new Date().toISOString(),notes:''},
+      {id:2,name:'Kyle Tan',handle:'@kylefitlife',email:'kyle@email.com',platform:'TikTok',followers:22000,engagement:7.8,niche:'Fitness',country:'Malaysia',status:'Active',added:new Date().toISOString(),notes:''},
+      {id:3,name:'Nina Lau',handle:'@ninalifestyle',email:'nina@email.com',platform:'Instagram',followers:6200,engagement:4.1,niche:'Lifestyle',country:'Singapore',status:'Invited',added:new Date().toISOString(),notes:''},
+      {id:4,name:'Raj Patel',handle:'@rajfood',email:'raj@email.com',platform:'YouTube',followers:45000,engagement:3.5,niche:'Food',country:'Malaysia',status:'Pending',added:new Date().toISOString(),notes:''},
+      {id:5,name:'Mei Lin',handle:'@meitravels',email:'mei@email.com',platform:'TikTok',followers:12000,engagement:6.3,niche:'Travel',country:'Malaysia',status:'Active',added:new Date().toISOString(),notes:''},
+    ];
+    kols=demo; saveKOLs(); updateBadge(); updateDashMetrics(); renderDashboard();
+  }
+  if(!campaigns.length){
+    campaigns=[
+      {id:1,name:'GlowUp Summer 2026',type:'Product Launch',budget:5000,start:'2026-06-01',end:'2026-06-30',brief:'Launch our summer skincare range with nano KOLs.',kolTarget:10,stage:'Active',created:new Date().toISOString()},
+      {id:2,name:'Passionation Affiliate Wave',type:'Affiliate',budget:3000,start:'2026-07-01',end:'2026-08-31',brief:'Affiliate programme for beauty influencers.',kolTarget:25,stage:'Planning',created:new Date().toISOString()},
+    ];
+    LS.set('campaigns',campaigns); updateDashMetrics(); renderDashboard();
+  }
+});
+</script>
+</body>
+</html>
